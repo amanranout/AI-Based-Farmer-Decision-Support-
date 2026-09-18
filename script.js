@@ -275,9 +275,9 @@ const translations = {
         'footer-made': 'Made with 💚 for Indian Farmers',
         
         // Founder Section
-        'founder-title': 'Founder & Developer 👨‍💼',
+        'founder-title': 'Developer & Maintainer 👨‍💼',
         'founder-name': 'Er. A.K. Ranuot',
-        'founder-title-role': 'Founder & Developer',
+        'founder-title-role': 'Developer & Maintainer',
         'founder-subtitle': 'Data Scientist & AI Engineer',
         'founder-bio': 'Pursuing B.Tech CSE at SBBS University, Jalandhar. Passionate about developing AI solutions to help farmers increase productivity and sustainability.'
     },
@@ -432,9 +432,9 @@ const translations = {
         'footer-made': 'भारतीय किसानों के लिए 💚 के साथ बनाया गया',
         
         // Founder Section
-        'founder-title': 'संस्थापक और विकास कर्ता 👨‍💼',
+        'founder-title': 'डेवलपर और मेंटेनर 👨‍💼',
         'founder-name': 'Er. A.K. रानौट',
-        'founder-title-role': 'संस्थापक और विकास कर्ता',
+        'founder-title-role': 'डेवलपर और मेंटेनर',
         'founder-subtitle': 'डेटा विज्ञानी और एआई इंजीनियर',
         'founder-bio': 'SBBS विश्वविद्यालय, जालंधर में B.Tech CSE का पीछा कर रहे हैं। किसानों की उत्पादकता और स्थिरता बढ़ाने में मदद के लिए AI समाधान विकसित करने के लिए भावुक।'
     }
