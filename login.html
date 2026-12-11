@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farmer & Admin Accounts - AR SmartFarm</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .account-page {
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 2rem 1rem;
+            background: linear-gradient(135deg, #ecfdf5, #eff6ff);
+        }
+        .account-shell {
+            width: min(980px, 100%);
+            display: grid;
+            grid-template-columns: 0.85fr 1.15fr;
+            background: white;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 24px 70px rgba(31, 41, 55, 0.16);
+        }
+        .account-brand {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 3rem;
+            background: linear-gradient(145deg, #047857, #10b981);
+            color: white;
+        }
+        .account-brand h1 { margin: 1rem 0 0.75rem; font-size: 2.4rem; }
+        .account-brand p { line-height: 1.7; opacity: 0.92; }
+        .account-brand a { color: white; text-decoration: none; font-weight: 800; }
+        .account-content { padding: 2.5rem; }
+        .account-tabs {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .account-tab {
+            border: 1px solid #d1fae5;
+            background: #f8fafc;
+            color: #1f2937;
+            border-radius: 12px;
+            padding: 0.75rem;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .account-tab.active { background: #10b981; border-color: #10b981; color: white; }
+        .account-panel { display: none; }
+        .account-panel.active { display: block; }
+        .account-form { display: grid; gap: 1rem; }
+        .account-form-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+        .account-field { display: grid; gap: 0.45rem; }
+        .account-field label { font-weight: 800; color: #1f2937; font-size: 0.9rem; }
+        .account-field input,
+        .account-field select {
+            width: 100%;
+            border: 1px solid #d1d5db;
+            border-radius: 10px;
+            padding: 0.82rem 0.9rem;
+            background: white;
+            color: #1f2937;
+        }
+        .account-field input:focus,
+        .account-field select:focus { outline: 3px solid rgba(16, 185, 129, 0.16); border-color: #10b981; }
+        .notification-field { display: flex; align-items: center; gap: 0.65rem; color: #374151; }
+        .account-submit {
+            border: none;
+            border-radius: 12px;
+            padding: 0.9rem 1.2rem;
+            background: linear-gradient(135deg, #10b981, #047857);
+            color: white;
+            font-weight: 900;
+            cursor: pointer;
+        }
+        .account-message {
+            min-height: 1.25rem;
+            margin: 0;
+            font-weight: 700;
+            color: #047857;
+        }
+        .account-message.error { color: #b91c1c; }
+        .demo-note { margin: 0; color: #6b7280; font-size: 0.82rem; line-height: 1.5; }
+        .admin-tools { display: grid; gap: 1rem; }
+        .registration-list { display: grid; gap: 0.75rem; max-height: 360px; overflow: auto; }
+        .registration-row {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 1rem;
+            align-items: center;
+            padding: 0.85rem;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+        }
+        .registration-row strong { display: block; }
+        .registration-row span { color: #6b7280; font-size: 0.82rem; }
+        .delete-registration { border: none; border-radius: 9px; padding: 0.55rem 0.75rem; background: #fee2e2; color: #991b1b; cursor: pointer; font-weight: 800; }
+        @media (max-width: 760px) {
+            .account-shell { grid-template-columns: 1fr; }
+            .account-brand { padding: 2rem; }
+            .account-content { padding: 1.5rem; }
+            .account-form-row { grid-template-columns: 1fr; }
+            .account-tabs { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <main class="account-page">
+        <div class="account-shell">
+            <section class="account-brand">
+                <div>
+                    <div style="font-size:2.5rem">🌱</div>
+                    <h1>AR SmartFarm</h1>
+                    <p>Farmer registration, login and a local administration workspace for the SmartFarm demo.</p>
+                </div>
+                <a href="index.html">← Back to website</a>
+            </section>
+            <section class="account-content">
+                <div class="account-tabs" role="tablist" aria-label="Account options">
+                    <button type="button" class="account-tab" data-panel="registerPanel">Register</button>
+                    <button type="button" class="account-tab active" data-panel="farmerPanel">Farmer Login</button>
+                    <button type="button" class="account-tab" data-panel="adminPanel">Admin Login</button>
+                </div>
+
+                <div class="account-panel" id="registerPanel" role="tabpanel">
+                    <form class="account-form" id="registrationForm">
+                        <div class="account-form-row">
+                            <div class="account-field"><label for="farmerName">Full name</label><input id="farmerName" required maxlength="80"></div>
+                            <div class="account-field"><label for="farmerMobile">Mobile number</label><input id="farmerMobile" type="tel" required pattern="[0-9]{10}" maxlength="10" placeholder="10-digit number"></div>
+                        </div>
+                        <div class="account-form-row">
+                            <div class="account-field"><label for="farmerState">State</label><input id="farmerState" required maxlength="60"></div>
+                            <div class="account-field"><label for="farmerDistrict">District</label><input id="farmerDistrict" required maxlength="60"></div>
+                        </div>
+                        <div class="account-form-row">
+                            <div class="account-field"><label for="farmerCrop">Primary crop</label><input id="farmerCrop" required maxlength="60"></div>
+                            <div class="account-field"><label for="registrationPassword">Password</label><input id="registrationPassword" type="password" required minlength="8"></div>
+                        </div>
+                        <label class="notification-field"><input id="notificationPreference" type="checkbox" checked> Receive farming updates and alerts</label>
+                        <p class="account-message" id="registrationMessage" aria-live="polite"></p>
+                        <button type="submit" class="account-submit">Create Farmer Account</button>
+                    </form>
+                </div>
+
+                <div class="account-panel active" id="farmerPanel" role="tabpanel">
+                    <form class="account-form" id="farmerLoginForm">
+                        <div class="account-field"><label for="farmerLoginMobile">Mobile number</label><input id="farmerLoginMobile" type="tel" required pattern="[0-9]{10}" maxlength="10"></div>
+                        <div class="account-field"><label for="farmerLoginPassword">Password</label><input id="farmerLoginPassword" type="password" required></div>
+                        <p class="account-message" id="farmerLoginMessage" aria-live="polite"></p>
+                        <button type="submit" class="account-submit">Login as Farmer</button>
+                    </form>
+                </div>
+
+                <div class="account-panel" id="adminPanel" role="tabpanel">
+                    <form class="account-form" id="adminLoginForm">
+                        <div class="account-field"><label for="adminUsername">Admin username</label><input id="adminUsername" required autocomplete="username"></div>
+                        <div class="account-field"><label for="adminPassword">Admin password</label><input id="adminPassword" type="password" required autocomplete="current-password"></div>
+                        <p class="demo-note">Admin credentials must be configured on the server. Farmer records are private and are only available to an authenticated admin.</p>
+                        <p class="account-message" id="adminLoginMessage" aria-live="polite"></p>
+                        <button type="submit" class="account-submit">Login as Admin</button>
+                    </form>
+                </div>
+            </section>
+        </div>
+    </main>
+    <script>
+        const panelTabs = document.querySelectorAll('.account-tab');
+        const panels = document.querySelectorAll('.account-panel');
+
+        panelTabs.forEach(tab => tab.addEventListener('click', () => {
+            panelTabs.forEach(item => item.classList.remove('active'));
+            panels.forEach(panel => panel.classList.remove('active'));
+            tab.classList.add('active');
+            document.getElementById(tab.dataset.panel).classList.add('active');
+        }));
+
+        const role = new URLSearchParams(location.search).get('role');
+        if (role === 'admin') document.querySelector('[data-panel="adminPanel"]').click();
+        if (role === 'register') document.querySelector('[data-panel="registerPanel"]').click();
+
+        async function submitJson(path, data) {
+            const response = await fetch(path, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.error || 'Request failed.');
+            return result;
+        }
+
+        function showMessage(element, text, isError) {
+            element.textContent = text;
+            element.className = `account-message${isError ? ' error' : ''}`;
+        }
+
+        document.getElementById('registrationForm').addEventListener('submit', async event => {
+            event.preventDefault();
+            const form = event.currentTarget;
+            const message = document.getElementById('registrationMessage');
+            try {
+                const result = await submitJson('/api/register', {
+                    name: document.getElementById('farmerName').value.trim(),
+                    mobile: document.getElementById('farmerMobile').value.trim(),
+                    state: document.getElementById('farmerState').value.trim(),
+                    district: document.getElementById('farmerDistrict').value.trim(),
+                    crop: document.getElementById('farmerCrop').value.trim(),
+                    password: document.getElementById('registrationPassword').value,
+                    notifications: document.getElementById('notificationPreference').checked
+                });
+                form.reset();
+                document.getElementById('notificationPreference').checked = true;
+                showMessage(message, result.message, false);
+            } catch (error) {
+                showMessage(message, error.message, true);
+            }
+        });
+
+        document.getElementById('farmerLoginForm').addEventListener('submit', async event => {
+            event.preventDefault();
+            const message = document.getElementById('farmerLoginMessage');
+            try {
+                await submitJson('/api/login/farmer', {
+                    mobile: document.getElementById('farmerLoginMobile').value.trim(),
+                    password: document.getElementById('farmerLoginPassword').value
+                });
+                showMessage(message, 'Login successful. Opening SmartFarm…', false);
+                setTimeout(() => window.location.replace('index.html#demo'), 350);
+            } catch (error) {
+                showMessage(message, error.message, true);
+            }
+        });
+
+        document.getElementById('adminLoginForm').addEventListener('submit', async event => {
+            event.preventDefault();
+            const message = document.getElementById('adminLoginMessage');
+            try {
+                await submitJson('/api/login/admin', {
+                    username: document.getElementById('adminUsername').value.trim(),
+                    password: document.getElementById('adminPassword').value
+                });
+                showMessage(message, 'Admin login successful. Opening farmer data…', false);
+                setTimeout(() => window.location.replace('index.html#admin'), 350);
+            } catch (error) {
+                showMessage(message, error.message, true);
+            }
+        });
+    </script>
+</body>
+</html>

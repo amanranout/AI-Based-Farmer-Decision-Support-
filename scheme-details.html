@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Government Scheme Details - AR SmartFarm</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .scheme-details-page {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #f0fdf4, #ecfeff);
+        }
+        .scheme-details-header {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        .scheme-details-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+        .scheme-details-nav select {
+            min-width: 140px;
+        }
+        .scheme-details-container {
+            max-width: 1100px;
+            margin: 1.5rem auto 4rem;
+            padding: 0 2rem 4rem;
+        }
+        .scheme-hero {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 1.5rem;
+            align-items: center;
+            padding: 2.5rem;
+            border-radius: 24px;
+            background: white;
+            box-shadow: 0 18px 50px rgba(31, 41, 55, 0.1);
+            border-top: 5px solid var(--primary-color);
+        }
+        .scheme-hero-icon {
+            width: 82px;
+            height: 82px;
+            display: grid;
+            place-items: center;
+            border-radius: 22px;
+            background: rgba(74, 222, 128, 0.12);
+            font-size: 3rem;
+        }
+        .scheme-hero h1 {
+            margin: 0 0 0.75rem;
+            color: var(--dark-color);
+        }
+        .scheme-summary {
+            color: var(--text-color);
+            line-height: 1.7;
+        }
+        .scheme-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-top: 1.25rem;
+        }
+        .official-link,
+        .voice-read-btn,
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            text-decoration: none;
+            border-radius: 999px;
+            padding: 0.8rem 1.25rem;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .official-link {
+            background: var(--primary-color);
+            color: white;
+        }
+        .voice-read-btn {
+            background: white;
+            color: var(--secondary-color);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+        }
+        .back-link {
+            background: transparent;
+            color: var(--secondary-color);
+        }
+        .scheme-detail-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1.25rem;
+            margin-top: 1.25rem;
+        }
+        .scheme-detail-card {
+            background: white;
+            border-radius: 18px;
+            padding: 1.5rem;
+            box-shadow: 0 10px 30px rgba(31, 41, 55, 0.08);
+        }
+        .scheme-detail-card h2 {
+            margin: 0 0 1rem;
+            color: var(--dark-color);
+            font-size: 1.25rem;
+        }
+        .scheme-detail-card ul,
+        .scheme-detail-card ol {
+            margin: 0;
+            padding-left: 1.25rem;
+            color: var(--text-color);
+            line-height: 1.8;
+        }
+        @media (max-width: 700px) {
+            .scheme-details-header,
+            .scheme-details-container {
+                padding-inline: 1rem;
+            }
+            .scheme-details-nav,
+            .scheme-hero {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+            .scheme-hero {
+                grid-template-columns: 1fr;
+            }
+            .scheme-hero-icon {
+                margin: 0 auto;
+            }
+            .scheme-detail-grid {
+                grid-template-columns: 1fr;
+            }
+            .scheme-actions {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="scheme-details-page">
+        <header class="scheme-details-header">
+            <nav class="scheme-details-nav" aria-label="Scheme page navigation">
+                <a class="back-link" href="index.html#schemes">← Back to Schemes</a>
+                <select id="schemeLanguage" aria-label="Scheme summary language">
+                    <option value="en">English</option>
+                    <option value="hi">हिंदी</option>
+                    <option value="pa">ਪੰਜਾਬੀ</option>
+                </select>
+            </nav>
+        </header>
+        <div class="scheme-details-container">
+            <article class="scheme-hero">
+                <div class="scheme-hero-icon" id="schemeIcon" aria-hidden="true">💸</div>
+                <div>
+                    <h1 id="schemeTitle">Scheme Details</h1>
+                    <p class="scheme-summary" id="schemeSummary"></p>
+                    <div class="scheme-actions">
+                        <button type="button" class="voice-read-btn" id="readScheme">🔊 Listen in <span id="readLanguage">English</span></button>
+                        <a class="official-link" id="officialLink" href="https://www.india.gov.in/" target="_blank" rel="noopener noreferrer">Visit Official Website</a>
+                    </div>
+                </div>
+            </article>
+            <div class="scheme-detail-grid">
+                <section class="scheme-detail-card">
+                    <h2 id="eligibilityHeading">Eligibility</h2>
+                    <ul id="schemeEligibility"></ul>
+                </section>
+                <section class="scheme-detail-card">
+                    <h2 id="benefitsHeading">Benefits</h2>
+                    <ul id="schemeBenefits"></ul>
+                </section>
+                <section class="scheme-detail-card">
+                    <h2 id="documentsHeading">Required Documents</h2>
+                    <ul id="schemeDocuments"></ul>
+                </section>
+                <section class="scheme-detail-card">
+                    <h2 id="processHeading">How to Apply</h2>
+                    <ol id="schemeProcess"></ol>
+                </section>
+            </div>
+        </div>
+    </main>
+    <script>
+        const schemes = {
+            'pm-kisan': {
+                icon: '💸',
+                official: 'https://pmkisan.gov.in/',
+                en: {
+                    title: 'PM-KISAN Samman Nidhi',
+                    summary: 'PM-KISAN provides eligible landholding farmer families with direct income support of ₹6,000 per year in three installments.',
+                    eligibility: ['Indian farmer family with cultivable land as per PM-KISAN records.', 'Name must be present in the relevant landholding database.', 'Institutional landholders and excluded professional categories are not eligible.'],
+                    benefits: ['₹2,000 every four months, totaling ₹6,000 per year.', 'Direct bank transfer to the beneficiary account.', 'Benefits can be checked using Aadhaar or registration number.'],
+                    documents: ['Aadhaar card', 'Land ownership or record documents', 'Active bank account details', 'Mobile number linked for updates'],
+                    process: ['Open the official PM-KISAN portal.', 'Choose New Farmer Registration and verify Aadhaar.', 'Enter land and bank details.', 'Submit and save the registration acknowledgment.']
+                },
+                hi: {
+                    title: 'पीएम-किसान सम्मान निधि',
+                    summary: 'पीएम-किसान पात्र किसान परिवारों को तीन किस्तों में प्रति वर्ष ₹6,000 की सीधी आय सहायता देता है।',
+                    eligibility: ['कृषि योग्य भूमि वाले भारतीय किसान परिवार।', 'भूमि रिकॉर्ड में किसान का नाम होना आवश्यक है।', 'संस्थागत भूमिधारक और अपवर्जित पेशेवर श्रेणियां पात्र नहीं हैं।'],
+                    benefits: ['हर चार महीने में ₹2,000, यानी वर्ष में कुल ₹6,000।', 'लाभार्थी के बैंक खाते में सीधी राशि।', 'आधार या पंजीकरण नंबर से स्थिति जांचें।'],
+                    documents: ['आधार कार्ड', 'भूमि रिकॉर्ड या मालिकाना दस्तावेज', 'सक्रिय बैंक खाते का विवरण', 'अपडेट के लिए मोबाइल नंबर'],
+                    process: ['आधिकारिक पीएम-किसान पोर्टल खोलें।', 'नया किसान पंजीकरण चुनकर आधार सत्यापित करें।', 'भूमि और बैंक विवरण भरें।', 'आवेदन जमा करें और पावती सुरक्षित रखें।']
+                },
+                pa: {
+                    title: 'ਪੀਐਮ-ਕਿਸਾਨ ਸਨਮਾਨ ਨਿਧਿ',
+                    summary: 'ਪੀਐਮ-ਕਿਸਾਨ ਯੋਗ ਕਿਸਾਨ ਪਰਿਵਾਰਾਂ ਨੂੰ ਤਿੰਨ ਕਿਸ਼ਤਾਂ ਵਿੱਚ ਸਾਲਾਨਾ ₹6,000 ਦੀ ਸਿੱਧੀ ਆਮਦਨ ਸਹਾਇਤਾ ਦਿੰਦਾ ਹੈ।',
+                    eligibility: ['ਖੇਤੀਯੋਗ ਜ਼ਮੀਨ ਵਾਲੇ ਭਾਰਤੀ ਕਿਸਾਨ ਪਰਿਵਾਰ।', 'ਜ਼ਮੀਨ ਦੇ ਰਿਕਾਰਡ ਵਿੱਚ ਕਿਸਾਨ ਦਾ ਨਾਂ ਹੋਣਾ ਲਾਜ਼ਮੀ ਹੈ।', 'ਇਕਾਈ ਵਜੋਂ ਜ਼ਮੀਨ ਰੱਖਣ ਵਾਲੇ ਅਤੇ ਅਪਵਰਜਿਤ पेशेਵਰ ਯੋਗ ਨਹੀਂ।'],
+                    benefits: ['ਹਰ ਚਾਰ ਮਹੀਨੇ ਵਿੱਚ ₹2,000, ਸਾਲ ਵਿੱਚ ਕੁੱਲ ₹6,000।', 'ਲਾਭਪਾਤੀ ਦੇ ਬੈਂਕ ਖਾਤੇ ਵਿੱਚ ਸਿੱਧੀ ਰਕਮ।', 'ਆਧਾਰ ਜਾਂ ਰਜਿਸਟਰੇਸ਼ਨ ਨੰਬਰ ਨਾਲ ਹਾਲਤ ਵੇਖੋ।'],
+                    documents: ['ਆਧਾਰ ਕਾਰਡ', 'ਜ਼ਮੀਨ ਦੇ ਰਿਕਾਰਡ ਜਾਂ ਮਲਕੀਅਤ ਦਸਤਾਵੇਜ਼', 'ਕਿਰਿਆਸ਼ੀਲ ਬੈਂਕ ਖਾਤੇ ਦਾ ਵੇਰਵਾ', 'ਅਪਡੇਟ ਲਈ ਮੋਬਾਈਲ ਨੰਬਰ'],
+                    process: ['ਅਧਿਕਾਰਤ ਪੀਐਮ-ਕਿਸਾਨ ਪੋਰਟਲ ਖੋਲ੍ਹੋ।', 'ਨਵਾਂ ਕਿਸਾਨ ਰਜਿਸਟਰੇਸ਼ਨ ਚੁਣ ਕੇ ਆਧਾਰ ਵੈਰੀਫਾਈ ਕਰੋ।', 'ਜ਼ਮੀਨ ਅਤੇ ਬੈਂਕ ਵੇਰਵਾ ਭਰੋ।', 'ਦਰਖਾਸਤ ਜਮ੍ਹਾਂ ਕਰਕੇ ਪਾਵਤੀ ਸੰਭਾਲੋ।']
+                }
+            },
+            'pmfby': {
+                icon: '🛡️',
+                official: 'https://pmfby.gov.in/',
+                en: {
+                    title: 'Pradhan Mantri Fasal Bima Yojana',
+                    summary: 'PMFBY provides affordable crop insurance against natural calamities, pests, and diseases from sowing through post-harvest losses.',
+                    eligibility: ['Loanee and non-loanee farmers growing notified crops.', 'Cultivating owner, tenant, or sharecropper with valid proof.', 'Application must be completed within the notified enrolment window.'],
+                    benefits: ['Insurance cover for crop yield losses.', 'Low subsidized farmer premium in notified areas.', 'Coverage for prevented sowing and post-harvest losses.'],
+                    documents: ['Aadhaar or identity proof', 'Land or tenancy records', 'Bank account details', 'Sowing declaration and crop information'],
+                    process: ['Check notified crops and enrolment dates.', 'Register with the insurer, CSC, bank, or state portal.', 'Submit land and crop details with premium.', 'Save the acknowledgement and policy reference.']
+                },
+                hi: {
+                    title: 'प्रधानमंत्री फसल बीमा योजना',
+                    summary: 'पीएमएफबीवाई प्राकृतिक आपदाओं, कीटों और बीमारियों से फसल नुकसान के लिए सस्ती बीमा सुविधा देती है।',
+                    eligibility: ['सूचित फसलों की खेती करने वाले ऋणी और गैर-ऋणी किसान।', 'वैध प्रमाण के साथ भूमि मालिक, किरायेदार या साझेदार किसान।', 'निर्धारित पंजीकरण अवधि में आवेदन आवश्यक है।'],
+                    benefits: ['फसल उत्पादन के नुकसान के लिए बीमा कवरेज।', 'सूचित क्षेत्रों में कम किसान प्रीमियम।', 'बुआई रोकने और कटाई के बाद नुकसान का कवरेज।'],
+                    documents: ['आधार या पहचान प्रमाण', 'भूमि या किरायेदारी रिकॉर्ड', 'बैंक खाते का विवरण', 'बुवाई घोषणा और फसल जानकारी'],
+                    process: ['सूचित फसलें और पंजीकरण तिथि देखें।', 'बीमा कंपनी, सीएससी, बैंक या राज्य पोर्टल से पंजीकरण करें।', 'भूमि और फसल विवरण के साथ प्रीमियम जमा करें।', 'पावती और पॉलिसी संदर्भ सुरक्षित रखें।']
+                },
+                pa: {
+                    title: 'ਪ੍ਰਧਾਨਮੰਤਰੀ ਫਸਲ ਬੀਮਾ ਯੋਜਨਾ',
+                    summary: 'ਪੀਐਮਐਫਬੀਵਾਈ ਕੁਦਰਤੀ ਆਫਤਾਂ, ਕੀਟਾਂ ਅਤੇ ਬਿਮਾਰੀਆਂ ਕਾਰਨ ਫਸਲ ਦੇ ਨੁਕਸਾਨ ਲਈ ਸਸਤੀ ਬੀਮਾ ਸਹਾਇਤਾ ਦਿੰਦੀ ਹੈ।',
+                    eligibility: ['ਨੋਟੀਫਾਈ ਫਸਲਾਂ ਉਗਾਉਣ ਵਾਲੇ ਲੋਨੀ ਅਤੇ ਗੈਰ-ਲੋਨੀ ਕਿਸਾਨ।', 'ਵੈਧ ਸਬੂਤ ਨਾਲ ਜ਼ਮੀਨ ਮਾਲਕ, ਕਿਰਾਏਦਾਰ ਜਾਂ ਹਿੱਸੇਦਾਰ।', 'ਮਿਆਦ ਵਿੱਚ ਦਰਖਾਸਤ ਜਮ੍ਹਾਂ ਕਰਨੀ ਹੁੰਦੀ ਹੈ।'],
+                    benefits: ['ਫਸਲ ਪੈਦਾਵਾਰ ਦੇ ਨੁਕਸਾਨ ਲਈ ਬੀਮਾ ਕਵਰੇਜ।', 'ਨੋਟੀਫਾਈ ਖੇਤਰਾਂ ਵਿੱਚ ਘੱਟ ਕਿਸਾਨ ਪ੍ਰੀਮੀਅਮ।', 'ਬਿਜਾਈ ਨਾ ਹੋਣ ਅਤੇ ਫਸਲ ਕਟਾਈ ਤੋਂ ਬਾਅਦ ਨੁਕਸਾਨ ਲਈ ਕਵਰੇਜ।'],
+                    documents: ['ਆਧਾਰ ਜਾਂ ਪਛਾਣ ਸਬੂਤ', 'ਜ਼ਮੀਨ ਜਾਂ ਕਿਰਾਏਦਾਰੀ ਰਿਕਾਰਡ', 'ਬੈਂਕ ਖਾਤੇ ਦਾ ਵੇਰਵਾ', 'ਬਿਜਾਈ ਘੋਸ਼ਣਾ ਅਤੇ ਫਸਲ ਜਾਣਕਾਰੀ'],
+                    process: ['ਨੋਟੀਫਾਈ ਫਸਲਾਂ ਅਤੇ ਪंजीकरण ਤਾਰੀਖ ਵੇਖੋ।', 'ਬੀਮਾ ਕੰਪਨੀ, ਸੀਐਸਸੀ, ਬੈਂਕ ਜਾਂ ਰਾਜ ਪੋਰਟਲ ਰਾਹੀਂ ਰਜਿਸਟਰੇਸ਼ਨ ਕਰੋ।', 'ਜ਼ਮੀਨ ਅਤੇ ਫਸਲ ਵੇਰਵਾ ਨਾਲ ਪ੍ਰੀਮੀਅਮ ਜਮ੍ਹਾਂ ਕਰੋ।', 'ਪਾਵਤੀ ਅਤੇ ਪਾਲਿਸੀ ਰਫਰੈਂਸ ਸੰਭਾਲੋ।']
+                }
+            },
+            'soil-health-card': {
+                icon: '🧪',
+                official: 'https://soilhealth.dac.gov.in/',
+                en: {
+                    title: 'Soil Health Card Scheme',
+                    summary: 'The scheme provides scientific soil testing and nutrient recommendations to help farmers improve productivity and reduce excess fertilizer use.',
+                    eligibility: ['All Indian farmers can request soil testing.', 'No minimum landholding requirement.', 'Tests are provided through designated state soil labs or agriculture offices.'],
+                    benefits: ['Test report for up to 12 soil parameters.', 'Crop-wise fertilizer and nutrient advice.', 'Helps improve soil health and control input costs.'],
+                    documents: ['Farmer identity proof', 'Land location or survey details', 'Village and crop information'],
+                    process: ['Contact the nearest agriculture office or soil testing lab.', 'Submit a soil sample in the approved manner.', 'Receive the Soil Health Card after testing.', 'Use the fertilizer recommendations for your next season.']
+                },
+                hi: {
+                    title: 'मृदा स्वास्थ्य कार्ड योजना',
+                    summary: 'यह योजना मिट्टी की वैज्ञानिक जांच और पोषक सिफारिशें देकर उत्पादकता बढ़ाने और अतिरिक्त उर्वरक से बचने में मदद करती है।',
+                    eligibility: ['सभी भारतीय किसान मिट्टी जांच करा सकते हैं।', 'न्यूनतम भूमि सीमा नहीं है।', 'राज्य मिट्टी प्रयोगशालाओं और कृषि कार्यालयों से जांच उपलब्ध है।'],
+                    benefits: ['12 तक मिट्टी के मापदंडों की जांच रिपोर्ट।', 'फसल के अनुसार उर्वरक और पोषक सलाह।', 'मिट्टी स्वास्थ्य सुधारने में मदद।'],
+                    documents: ['किसान पहचान प्रमाण', 'भूमि स्थान या सर्वे विवरण', 'गांव और फसल की जानकारी'],
+                    process: ['निकटतम कृषि कार्यालय या मिट्टी जांच प्रयोगशाला से संपर्क करें।', 'निर्धारित तरीके से मिट्टी का नमूना दें।', 'जांच के बाद मृदा स्वास्थ्य कार्ड प्राप्त करें।', 'अगली फसल में सलाह के अनुसार उर्वरक उपयोग करें।']
+                },
+                pa: {
+                    title: 'ਮਿੱਟੀ ਸਿਹਤ ਕਾਰਡ ਸਕੀਮ',
+                    summary: 'ਇਹ ਸਕੀਮ ਮਿੱਟੀ ਦੀ ਵਿਗਿਆਨਕ ਜਾਂਚ ਅਤੇ ਪੋਸ਼ਕ ਸਿਫ਼ਾਰਸ਼ਾਂ ਨਾਲ ਉਤਪਾਦਕਤਾ ਵਧਾਉਣ ਅਤੇ ਵਾਧੂ ਖਾਦ ਘਟਾਉਣ ਵਿੱਚ ਮਦਦ ਕਰਦੀ ਹੈ।',
+                    eligibility: ['ਸਾਰੇ ਭਾਰਤੀ ਕਿਸਾਨ ਮਿੱਟੀ ਜਾਂਚ ਕਰਵਾ ਸਕਦੇ ਹਨ।', 'ਘੱਟੋ-ਘੱਟ ਜ਼ਮੀਨ ਦੀ ਲੋੜ ਨਹੀਂ।', 'ਰਾਜ ਮਿੱਟੀ ਲੈਬ ਅਤੇ ਖੇਤੀਬਾੜੀ ਦਫ਼ਤਰਾਂ ਰਾਹੀਂ ਜਾਂਚ ਉਪਲਬਧ ਹੈ।'],
+                    benefits: ['12 ਤੱਕ ਮਿੱਟੀ ਪੈਰਾਮੀਟਰਾਂ ਦੀ ਜਾਂਚ ਰਿਪੋਰਟ।', 'ਫਸਲ ਅਨੁਸਾਰ ਖਾਦ ਅਤੇ ਪੋਸ਼ਕ ਸਲਾਹ।', 'ਮਿੱਟੀ ਦੀ ਸਿਹਤ ਅਤੇ ਖ਼ਰਚੇ ਕੰਟਰੋਲ ਕਰਨ ਵਿੱਚ ਮਦਦ।'],
+                    documents: ['ਕਿਸਾਨ ਪਛਾਣ ਸਬੂਤ', 'ਜ਼ਮੀਨ ਦੀ ਥਾਂ ਜਾਂ ਸਰਵੇਖਣ ਵੇਰਵਾ', 'ਪਿੰਡ ਅਤੇ ਫਸਲ ਦੀ ਜਾਣਕਾਰੀ'],
+                    process: ['ਨੇੜਲੇ ਖੇਤੀਬਾੜੀ ਦਫ਼ਤਰ ਜਾਂ ਮਿੱਟੀ ਲੈਬ ਨਾਲ ਸੰਪਰਕ ਕਰੋ।', 'ਮਨਜ਼ੂਰ ਢੰਗ ਨਾਲ ਮਿੱਟੀ ਦਾ ਨਮੂਨਾ ਦਿਓ।', 'ਜਾਂਚ ਤੋਂ ਬਾਅਦ ਮਿੱਟੀ ਸਿਹਤ ਕਾਰਡ ਲਓ।', 'ਅਗਲੀ ਫਸਲ ਲਈ ਸਿਫ਼ਾਰਸ਼ਾਂ ਅਨੁਸਾਰ ਖਾਦ ਵਰਤੋ।']
+                }
+            },
+            'enam': {
+                icon: '📈',
+                official: 'https://enam.gov.in/',
+                en: {
+                    title: 'e-NAM National Agriculture Market',
+                    summary: 'e-NAM is an online trading platform that connects registered APMC markets so farmers can discover transparent prices and trade digitally.',
+                    eligibility: ['Farmers or farmer groups with produce to sell.', 'Traders and buyers must complete KYC as required.', 'Registration is subject to participating state and mandi rules.'],
+                    benefits: ['Transparent bidding and online price discovery.', 'Access to buyers across participating mandis.', 'Improved payment traceability and reduced intermediaries.'],
+                    documents: ['Aadhaar or identity proof', 'Bank account details', 'Farmer or trader registration documents', 'Produce quality and lot details'],
+                    process: ['Visit the official e-NAM portal.', 'Register as a farmer or trader.', 'Complete mobile and bank verification.', 'Select a participating mandi and follow the local trading process.']
+                },
+                hi: {
+                    title: 'ई-एनएएम राष्ट्रीय कृषि बाजार',
+                    summary: 'ई-एनएएम पंजीकृत एपीएमसी मंडियों को जोड़ने वाला ऑनलाइन व्यापार मंच है जिससे किसान पारदर्शी दाम और डिजिटल बिक्री पा सकते हैं।',
+                    eligibility: ['बेचने योग्य उत्पादन वाले किसान या किसान समूह।', 'व्यापारियों और खरीदारों को आवश्यक केवाईसी पूरी करनी होगी।', 'पंजीकरण भाग लेने वाले राज्य और मंडी नियमों के अधीन है।'],
+                    benefits: ['पारदर्शी बोली और ऑनलाइन दाम पता लगाना।', 'भाग लेने वाली मंडियों के खरीदारों तक पहुंच।', 'भुगतान का बेहतर रिकॉर्ड और बिचौलियों में कमी।'],
+                    documents: ['आधार या पहचान प्रमाण', 'बैंक खाते का विवरण', 'किसान या व्यापारी पंजीकरण दस्तावेज', 'उत्पाद गुणवत्ता और लॉट विवरण'],
+                    process: ['आधिकारिक ई-एनएएम पोर्टल खोलें।', 'किसान या व्यापारी के रूप में पंजीकरण करें।', 'मोबाइल और बैंक सत्यापन पूरा करें।', 'भाग लेने वाली मंडी चुनकर स्थानीय प्रक्रिया अपनाएं।']
+                },
+                pa: {
+                    title: 'ਈ-ਨਾਮ ਰਾਸ਼ਟਰੀ ਖੇਤੀਬਾੜੀ ਮਾਰਕੀਟ',
+                    summary: 'ਈ-ਨਾਮ ਰਜਿਸਟਰਡ ਏਪੀਐਮਸੀ ਮੰਡੀਆਂ ਨੂੰ ਜੋੜਨ ਵਾਲਾ ਆਨਲਾਈਨ ਵਪਾਰ ਪਲੇਟਫਾਰਮ ਹੈ, ਜਿੱਥੇ ਕਿਸਾਨ ਪਾਰਦਰਸ਼ੀ ਰੇਟ ਅਤੇ ਡਿਜੀਟਲ ਵਿਕਰੀ ਕਰ ਸਕਦੇ ਹਨ।',
+                    eligibility: ['ਵਿਕਣਯੋਗ ਉਤਪਾਦ ਵਾਲੇ ਕਿਸਾਨ ਜਾਂ ਕਿਸਾਨ ਗਰੁੱਪ।', 'ਵਪਾਰੀ ਅਤੇ ਖਰੀਦਾਰਾਂ ਨੂੰ ਲਾਜ਼ਮੀ ਕੇਵਾਈਸੀ ਪੂਰੀ ਕਰਨੀ ਹੋਵੇਗੀ।', 'ਰਜਿਸਟਰੇਸ਼ਨ ਭਾਗ ਲੈਣ ਵਾਲੇ ਰਾਜ ਅਤੇ ਮੰਡੀ ਨਿਯਮਾਂ ਅਧੀਨ ਹੈ।'],
+                    benefits: ['ਪਾਰਦਰਸ਼ੀ ਬੋਲੀ ਅਤੇ ਆਨਲਾਈਨ ਰੇਟ ਖੋਜ।', 'ਭਾਗ ਲੈਣ ਵਾਲੀਆਂ ਮੰਡੀਆਂ ਦੇ ਖਰੀਦਾਰਾਂ ਤੱਕ ਪਹੁੰਚ।', 'ਭੁਗਤਾਨ ਦਾ ਬਿਹਤਰ ਰਿਕਾਰਡ ਅਤੇ ਵਿਚੋਲਿਆਂ ਦੀ ਘਟਦੀ ਗਿਣਤੀ।'],
+                    documents: ['ਆਧਾਰ ਜਾਂ ਪਛਾਣ ਸਬੂਤ', 'ਬੈਂਕ ਖਾਤੇ ਦਾ ਵੇਰਵਾ', 'ਕਿਸਾਨ ਜਾਂ ਵਪਾਰੀ ਰਜਿਸਟਰੇਸ਼ਨ ਦਸਤਾਵੇਜ਼', 'ਉਤਪਾਦ ਦੀ ਗੁਣਵੱਤਾ ਅਤੇ ਲਾਟ ਵੇਰਵਾ'],
+                    process: ['ਅਧਿਕਾਰਤ ਈ-ਨਾਮ ਪੋਰਟਲ ਖੋਲ੍ਹੋ।', 'ਕਿਸਾਨ ਜਾਂ ਵਪਾਰੀ ਵਜੋਂ ਰਜਿਸਟਰੇਸ਼ਨ ਕਰੋ।', 'ਮੋਬਾਈਲ ਅਤੇ ਬੈਂਕ ਵੈਰੀਫਿਕੇਸ਼ਨ ਪੂਰੀ ਕਰੋ।', 'ਭਾਗ ਲੈਣ ਵਾਲੀ ਮੰਡੀ ਚੁਣ ਕੇ ਸਥਾਨਕ ਪ੍ਰਕਿਰਿਆ ਅਪਣਾਓ।']
+                }
+            }
+        };
+
+        const languageNames = { en: 'English', hi: 'हिंदी', pa: 'ਪੰਜਾਬੀ' };
+        const detailLabels = {
+            en: ['Eligibility', 'Benefits', 'Required Documents', 'How to Apply', 'Visit Official Website', 'Back to Schemes'],
+            hi: ['पात्रता', 'लाभ', 'आवश्यक दस्तावेज', 'आवेदन कैसे करें', 'आधिकारिक वेबसाइट देखें', 'योजनाओं पर वापस जाएं'],
+            pa: ['ਯੋਗਤਾ', 'ਲਾਭ', 'ਲੋੜੀਂਦੇ ਦਸਤਾਵੇਜ਼', 'ਅਰਜ਼ੀ ਕਿਵੇਂ ਕਰੀਏ', 'ਅਧਿਕਾਰਤ ਵੈੱਬਸਾਈਟ ਵੇਖੋ', 'ਯੋਜਨਾਵਾਂ ਵੱਲ ਵਾਪਸ']
+        };
+
+        function getScheme() {
+            const id = new URLSearchParams(window.location.search).get('scheme') || 'pm-kisan';
+            return schemes[id] ? { id, data: schemes[id] } : { id: 'pm-kisan', data: schemes['pm-kisan'] };
+        }
+
+        function renderScheme(language) {
+            const { id, data } = getScheme();
+            const content = data[language] || data.en;
+            document.documentElement.lang = language;
+            document.getElementById('schemeIcon').textContent = data.icon;
+            document.getElementById('schemeTitle').textContent = content.title;
+            document.getElementById('schemeSummary').textContent = content.summary;
+            document.getElementById('officialLink').href = data.official;
+            document.getElementById('readLanguage').textContent = languageNames[language];
+            const labels = detailLabels[language];
+            document.getElementById('eligibilityHeading').textContent = labels[0];
+            document.getElementById('benefitsHeading').textContent = labels[1];
+            document.getElementById('documentsHeading').textContent = labels[2];
+            document.getElementById('processHeading').textContent = labels[3];
+            document.getElementById('officialLink').childNodes[0].nodeValue = `${labels[4]} `;
+
+            ['Eligibility', 'Benefits', 'Documents', 'Process'].forEach((name, index) => {
+                const ids = ['schemeEligibility', 'schemeBenefits', 'schemeDocuments', 'schemeProcess'];
+                const keys = ['eligibility', 'benefits', 'documents', 'process'];
+                document.getElementById(ids[index]).innerHTML = content[keys[index]]
+                    .map(item => `<li>${item.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</li>`)
+                    .join('');
+            });
+            document.title = `${content.title} - AR SmartFarm`;
+        }
+
+        const languageSelect = document.getElementById('schemeLanguage');
+        languageSelect.addEventListener('change', event => renderScheme(event.target.value));
+
+        document.getElementById('readScheme').addEventListener('click', () => {
+            if (!('speechSynthesis' in window)) {
+                alert('Voice reading is not supported by this browser.');
+                return;
+            }
+            window.speechSynthesis.cancel();
+            const language = languageSelect.value;
+            const content = getScheme().data[language] || getScheme().data.en;
+            const utterance = new SpeechSynthesisUtterance(`${content.title}. ${content.summary}`);
+            utterance.lang = language === 'hi' ? 'hi-IN' : language === 'pa' ? 'pa-IN' : 'en-IN';
+            window.speechSynthesis.speak(utterance);
+        });
+
+        renderScheme('en');
+    </script>
+</body>
+</html>

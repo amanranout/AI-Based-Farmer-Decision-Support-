@@ -83,10 +83,16 @@ A unified smart platform that provides:
 Install Node.js 18 or newer, then run from the project folder:
 
 ```bash
+$env:SMARTFARM_ADMIN_USERNAME = "admin"
+$env:SMARTFARM_ADMIN_PASSWORD = "choose-a-long-private-password"
 npm start
 ```
 
-Open `http://localhost:3000` in a browser. The **Refresh Live News** button will use the local Node endpoint and fall back to built-in farmer and disaster-management updates if the upstream news service is unavailable.
+Open `http://localhost:3000` in a browser. Set a private admin username and password in the environment before starting the server; there is no hardcoded admin password. Farmer accounts are registered and authenticated by the server, passwords are stored as scrypt hashes, and farmer records are served only through admin-authenticated API routes. The server stores these records in `.smartfarm-farmers.json`, which is blocked from static access.
+
+The **Refresh Live News** button will use the local Node endpoint and fall back to built-in farmer and disaster-management updates if the upstream news service is unavailable.
+
+The voice assistant answers questions about supported crops and soils using the built-in illustrative frequency table, and can speak replies in English, Hindi, or Punjabi. The values are not measured agricultural research, best-soil recommendations, or yield predictions. Microphone input requires browser speech-recognition support, a secure origin (HTTPS or localhost), and microphone permission for the site. If access is blocked, allow it in the browser's site permissions or type a question instead.
 
 ---
 

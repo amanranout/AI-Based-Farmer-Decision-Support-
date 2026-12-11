@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Smart Farming AI - Decision Support System</title>
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="styles.css?v=20261211-4">
 </head>
 <body>
     <!-- Navigation Bar -->
@@ -24,6 +24,8 @@
                 <li><a href="#features" class="nav-link" data-i18n="nav-features">Features</a></li>
                 <li><a href="#demo" class="nav-link" data-i18n="nav-demo">Demo</a></li>
                 <li><a href="#schemes" class="nav-link" data-i18n="nav-schemes">Schemes</a></li>
+                <li><a href="login.html?role=user" class="nav-link" data-i18n="login-user">Farmer Login</a></li>
+                <li><a href="login.html?role=admin" class="nav-link" data-i18n="login-admin">Admin Login</a></li>
                 <li>
                     <select id="languageSelector" class="language-selector" onchange="changeLanguage(this.value)">
                         <option value="en">English</option>
@@ -34,6 +36,18 @@
             </ul>
         </div>
     </nav>
+
+    <section id="accountDashboard" class="account-dashboard" hidden>
+        <div class="account-dashboard-main">
+            <span class="account-dashboard-icon" id="accountDashboardIcon">👨‍🌾</span>
+            <div>
+                <strong id="accountDashboardName">Farmer</strong>
+                <span id="accountDashboardMeta"></span>
+            </div>
+        </div>
+        <button type="button" class="account-dashboard-action" id="accountDashboardAction">Open Admin Data</button>
+        <button type="button" class="account-dashboard-logout" id="accountLogout">Logout</button>
+    </section>
 
     <!-- Hero Section -->
     <section id="home" class="hero">
@@ -280,21 +294,29 @@
         <h2 data-i18n="schemes-title">🚜 Government Schemes & Benefits</h2>
         <div class="schemes-grid">
             <div class="scheme-card">
+                <div class="scheme-card-icon">💸</div>
+                <span class="scheme-tag">Income Support</span>
                 <h3 data-i18n="scheme-pm-kisan">PM-KISAN Samman Nidhi</h3>
                 <p data-i18n="scheme-pm-kisan-desc">Direct income support of ₹6,000/year to all farmers</p>
                 <button class="scheme-btn" onclick="applyScheme('PM-KISAN')" data-i18n="learn-more">Learn More</button>
             </div>
             <div class="scheme-card">
+                <div class="scheme-card-icon">🛡️</div>
+                <span class="scheme-tag">Crop Insurance</span>
                 <h3 data-i18n="scheme-fasal">Pradhan Mantri Fasal Bima Yojana</h3>
                 <p data-i18n="scheme-fasal-desc">Crop insurance coverage against natural calamities</p>
                 <button class="scheme-btn" onclick="applyScheme('PMFBY')" data-i18n="learn-more">Learn More</button>
             </div>
             <div class="scheme-card">
+                <div class="scheme-card-icon">🧪</div>
+                <span class="scheme-tag">Soil Testing</span>
                 <h3 data-i18n="scheme-soil">Soil Health Card Scheme</h3>
                 <p data-i18n="scheme-soil-desc">Free soil testing to improve fertility and productivity</p>
                 <button class="scheme-btn" onclick="applyScheme('SHC')" data-i18n="learn-more">Learn More</button>
             </div>
             <div class="scheme-card">
+                <div class="scheme-card-icon">📈</div>
+                <span class="scheme-tag">Online Mandi</span>
                 <h3 data-i18n="scheme-enam">e-NAM - National Agriculture Market</h3>
                 <p data-i18n="scheme-enam-desc">Direct online marketing platform for farmers</p>
                 <button class="scheme-btn" onclick="applyScheme('eNAM')" data-i18n="learn-more">Learn More</button>
@@ -308,10 +330,17 @@
             <h2 data-i18n="news-title">Latest Farmer Subsidies & News</h2>
             <button class="scheme-btn" type="button" onclick="fetchLiveNews()" data-i18n="refresh-news">Refresh Live News</button>
         </div>
+        <div class="news-filter" id="newsFilter" role="group" aria-label="Filter farmer news">
+            <button type="button" class="news-filter-btn active" data-category="all" aria-pressed="true">All</button>
+            <button type="button" class="news-filter-btn" data-category="government" aria-pressed="false">Government</button>
+            <button type="button" class="news-filter-btn" data-category="market" aria-pressed="false">Market</button>
+            <button type="button" class="news-filter-btn" data-category="weather" aria-pressed="false">Weather</button>
+            <button type="button" class="news-filter-btn" data-category="subsidy" aria-pressed="false">Subsidy</button>
+        </div>
         <div id="newsLoading" class="news-loading">Loading live news and information...</div>
         <div class="news-grid" id="liveNewsList">
             <!-- Demo News Cards -->
-            <div class="news-card">
+            <div class="news-card" data-category="government">
                 <div class="news-icon">💰</div>
                 <h3>PM-KISAN Yojana: ₹6,000 Installments Begin</h3>
                 <p>The government has announced the 15th installment of PM-KISAN Samman Nidhi scheme. Farmers can check their payment status on pmkisan.gov.in</p>
@@ -321,7 +350,7 @@
                 </div>
             </div>
 
-            <div class="news-card">
+            <div class="news-card" data-category="market">
                 <div class="news-icon">🌾</div>
                 <h3>Record Wheat Procurement at ₹2,450 per Quintal</h3>
                 <p>Government procurement centers have purchased over 32 million tonnes of wheat. Current MSP rates are the highest in 5 years, benefiting millions of farmers.</p>
@@ -331,7 +360,7 @@
                 </div>
             </div>
 
-            <div class="news-card">
+            <div class="news-card" data-category="weather">
                 <div class="news-icon">🌦️</div>
                 <h3>Monsoon Alert: Heavy Rainfall Expected in North India</h3>
                 <p>IMD warns of heavy rainfall (100-200mm) over Punjab, Himachal Pradesh and Jammu-Kashmir. Farmers advised to protect crops and ensure proper drainage.</p>
@@ -341,7 +370,7 @@
                 </div>
             </div>
 
-            <div class="news-card disaster-news-card">
+            <div class="news-card disaster-news-card" data-category="weather">
                 <div class="news-icon">🛟</div>
                 <h3>Disaster Management Advisory for Farmers</h3>
                 <p>Before storms, floods, or heatwaves, move livestock to safe shelter, protect farm equipment, keep emergency contacts ready, and follow official local advisories.</p>
@@ -351,7 +380,7 @@
                 </div>
             </div>
 
-            <div class="news-card">
+            <div class="news-card" data-category="subsidy">
                 <div class="news-icon">🧑‍🌾</div>
                 <h3>New Subsidy for Drip Irrigation Systems</h3>
                 <p>State government announces 60% subsidy on modern drip irrigation systems. Eligible farmers in semi-arid regions can now access technology with minimal investment.</p>
@@ -361,7 +390,7 @@
                 </div>
             </div>
 
-            <div class="news-card">
+            <div class="news-card" data-category="government">
                 <div class="news-icon">🐛</div>
                 <h3>Army Worm Attack Warning for Cotton Farmers</h3>
                 <p>Agricultural experts alert cotton growers about fall armyworm infestation in Maharashtra. Early detection and timely spray can prevent significant losses up to 40%.</p>
@@ -371,7 +400,7 @@
                 </div>
             </div>
 
-            <div class="news-card">
+            <div class="news-card" data-category="government">
                 <div class="news-icon">📱</div>
                 <h3>e-NAM Platform: 1 Million Farmers Trading Online</h3>
                 <p>The electronic National Agriculture Market (e-NAM) reaches milestone of 1 million registered farmers. Online auctions have eliminated middlemen for 25% of users.</p>
@@ -380,6 +409,34 @@
                     <span>Aug 5, 2026</span>
                 </div>
             </div>
+        </div>
+    </section>
+
+    <!-- Frontend Farmer/Admin Dataset -->
+    <section id="admin" class="farmer-dataset-section" hidden>
+        <div class="section-head">
+            <h2>Farmer Registration Data</h2>
+            <span class="dataset-count" id="datasetCount">0 farmers</span>
+        </div>
+        <div class="dataset-filter">
+            <label for="datasetSearch">Search farmer</label>
+            <input id="datasetSearch" type="search" placeholder="Name, mobile, state or crop">
+        </div>
+        <div class="dataset-table-wrap">
+            <table class="dataset-table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Mobile</th>
+                        <th>State</th>
+                        <th>District</th>
+                        <th>Crop</th>
+                        <th>Alerts</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="datasetTableBody"></tbody>
+            </table>
         </div>
     </section>
 
@@ -718,10 +775,10 @@
             <div class="footer-section">
                 <h4 data-i18n="footer-schemes">Government Schemes</h4>
                 <ul>
-                    <li><a href="#">PM-KISAN</a></li>
-                    <li><a href="#">Fasal Bima</a></li>
-                    <li><a href="#">e-NAM</a></li>
-                    <li><a href="#">More Info</a></li>
+                    <li><a href="scheme-details.html?scheme=pm-kisan">PM-KISAN</a></li>
+                    <li><a href="scheme-details.html?scheme=pmfby">Fasal Bima</a></li>
+                    <li><a href="scheme-details.html?scheme=enam">e-NAM</a></li>
+                    <li><a href="scheme-details.html?scheme=soil-health-card">Soil Health Card</a></li>
                 </ul>
             </div>
             <div class="footer-section">
@@ -736,6 +793,45 @@
         </div>
     </footer>
 
-    <script src="script.js"></script>
+    <aside class="voice-assistant" id="voiceAssistant" aria-label="Farmer voice assistant">
+        <section class="voice-panel" id="voicePanel" aria-label="Assistant chat" aria-hidden="true">
+            <header class="voice-panel-header">
+                <div>
+                    <strong>SmartFarm Assistant</strong>
+                    <span>Dataset lookup assistant</span>
+                </div>
+                <button type="button" class="voice-close" id="voiceClose" aria-label="Close assistant">×</button>
+            </header>
+            <div class="voice-chat" id="voiceChat" aria-live="polite">
+                <p class="voice-message voice-message-assistant" data-i18n="voice-ready">Ask about any supported crop or soil to hear its demo information.</p>
+            </div>
+            <p class="voice-disclaimer" data-i18n="voice-disclaimer">Answers use only built-in demo crop/soil frequency counts. These counts do not identify the best soil, predict yield, or provide verified farming advice.</p>
+            <div class="voice-options">
+                <label for="voiceLanguage" data-i18n="voice-language">Language</label>
+                <select id="voiceLanguage" aria-label="Assistant language">
+                    <option value="en">English</option>
+                    <option value="hi">हिंदी</option>
+                    <option value="pa">ਪੰਜਾਬੀ</option>
+                </select>
+                <label class="voice-speak-option"><input id="voiceSpeak" type="checkbox" checked> <span data-i18n="voice-speak">Speak replies</span></label>
+            </div>
+            <p id="voiceStatus" class="voice-status" aria-live="polite"></p>
+            <form class="voice-text-form" id="voiceTextForm">
+                <label class="sr-only" for="voiceText">Type a farming question</label>
+                <input id="voiceText" type="text" autocomplete="off" data-i18n-placeholder="voice-placeholder" placeholder="e.g. Which soil appeared most often for maize?">
+                <button type="submit" class="voice-button voice-send-button" id="voiceSend" data-i18n="voice-send">Ask</button>
+            </form>
+            <div class="voice-controls">
+                <button type="button" class="voice-button" id="voiceListen" data-i18n="voice-listen">🎙️ Talk</button>
+                <button type="button" class="voice-button voice-button-secondary" id="voiceStop" data-i18n="voice-stop">Stop</button>
+            </div>
+        </section>
+        <button type="button" class="voice-launcher" id="voiceLauncher" aria-label="Open voice assistant" aria-expanded="false" aria-controls="voicePanel">
+            <span aria-hidden="true">🎙️</span>
+            <span class="voice-launcher-label">Ask</span>
+        </button>
+    </aside>
+
+    <script src="script.js?v=20261211-4"></script>
 </body>
 </html>

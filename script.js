@@ -5,6 +5,18 @@ const NEWS_API_URL = window.location.protocol === 'file:'
 const NEWS_KEYWORDS = [
     'farm', 'farmer', 'agriculture', 'crop', 'soil', 'subsidy', 'market', 'price', 'weather', 'irrigation', 'pesticide', 'harvest', 'scheme', 'govt', 'policy', 'flood', 'cyclone', 'drought', 'disaster', 'rescue', 'relief', 'heatwave', 'landslide'
 ];
+const FARMING_REFERENCE_COUNTS = {
+    maize: { clayey: 12, loamy: 9, sandy: 5, black: 2 },
+    wheat: { loamy: 16, clayey: 8, sandy: 4, black: 5 },
+    rice: { clayey: 17, loamy: 9, sandy: 2, black: 1 },
+    cotton: { black: 14, sandy: 9, loamy: 7, clayey: 3 },
+    sugarcane: { loamy: 12, clayey: 8, black: 6, sandy: 2 },
+    chickpea: { black: 9, loamy: 7, sandy: 6, clayey: 3 },
+    peanut: { sandy: 11, loamy: 7, black: 4, clayey: 2 },
+    millet: { sandy: 13, black: 8, loamy: 4, clayey: 1 }
+};
+const FARMING_REFERENCE_CROPS = Object.keys(FARMING_REFERENCE_COUNTS);
+const FARMING_REFERENCE_SOILS = ['clayey', 'loamy', 'sandy', 'black'];
 
 const DISASTER_MANAGEMENT_ADVISORY = {
     title: 'Disaster Management Advisory for Farmers',
@@ -13,6 +25,42 @@ const DISASTER_MANAGEMENT_ADVISORY = {
     time: 'Safety Advisory',
     icon: '🛟'
 };
+
+let activeNewsCategory = 'all';
+
+function escapeHtml(value) {
+    return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+}
+
+function getNewsCategory(article) {
+    const text = `${article.title || article.headline || ''} ${article.content || article.description || ''} ${article.source || ''}`.toLowerCase();
+
+    if (/weather|rain|monsoon|storm|cyclone|flood|drought|heatwave|imd/.test(text)) return 'weather';
+    if (/subsid|drip|insurance|support|aid/.test(text)) return 'subsidy';
+    if (/market|mandi|price|procurement|trade|msp|export/.test(text)) return 'market';
+    if (/government|scheme|pm-kisan|policy|pmfby|e-nam|subsidy/.test(text)) return 'government';
+    return 'government';
+}
+
+function applyNewsCategory(category) {
+    activeNewsCategory = category;
+    const cards = document.querySelectorAll('#liveNewsList .news-card');
+
+    cards.forEach(card => {
+        card.hidden = category !== 'all' && card.dataset.category !== category;
+    });
+
+    document.querySelectorAll('#newsFilter .news-filter-btn').forEach(button => {
+        const active = button.dataset.category === category;
+        button.classList.toggle('active', active);
+        button.setAttribute('aria-pressed', String(active));
+    });
+}
 
 function fetchLiveNews() {
     const loading = document.getElementById('newsLoading');
@@ -66,17 +114,19 @@ function renderLiveNews(articles) {
         const time = article.date || article.time || '';
         const link = article.readMoreUrl || article.url || '#';
         const icon = article.icon || '📰';
+        const category = getNewsCategory(article);
+        const safeLink = /^https?:\/\//i.test(link) ? escapeHtml(link) : '#';
 
         return `
-            <div class="news-card">
-            <div class="news-icon">${icon}</div>
-                <h3>${title}</h3>
-                <p>${description}</p>
+            <div class="news-card" data-category="${category}">
+            <div class="news-icon">${escapeHtml(icon)}</div>
+                <h3>${escapeHtml(title)}</h3>
+                <p>${escapeHtml(description)}</p>
                 <div class="news-meta">
-                    <span>${source}</span>
-                    ${time ? `<span>${time}</span>` : ''}
+                    <span>${escapeHtml(source)}</span>
+                    ${time ? `<span>${escapeHtml(time)}</span>` : ''}
                 </div>
-                ${link !== '#' ? `<a class="news-link" href="${link}" target="_blank" rel="noopener noreferrer">Read more</a>` : ''}
+                ${safeLink !== '#' ? `<a class="news-link" href="${safeLink}" target="_blank" rel="noopener noreferrer">Read more</a>` : ''}
             </div>
         `;
     }).join('');
@@ -84,6 +134,7 @@ function renderLiveNews(articles) {
     newsList.innerHTML = cards;
     translateLegacyText();
     loading.style.display = 'none';
+    applyNewsCategory(activeNewsCategory);
 }
 
 function renderNewsFallback() {
@@ -94,22 +145,22 @@ function renderNewsFallback() {
 
     loading.textContent = 'Unable to load live news. Showing latest farmer updates.';
     newsList.innerHTML = `
-        <div class="news-card">
+        <div class="news-card" data-category="subsidy">
             <div class="news-icon">💸</div>
             <h3>Government announces new farm subsidy</h3>
             <p>New support has been released for micro-irrigation systems, targeting smallholder farmers.</p>
         </div>
-        <div class="news-card">
+        <div class="news-card" data-category="market">
             <div class="news-icon">🌾</div>
             <h3>Market prices update</h3>
             <p>Wheat and rice prices are trending higher, helping farmers secure better returns.</p>
         </div>
-        <div class="news-card">
+        <div class="news-card" data-category="weather">
             <div class="news-icon">🛰️</div>
             <h3>Weather advisory issued</h3>
             <p>Heavy rainfall warnings are active for eastern regions; prepare drainage and protect crops.</p>
         </div>
-        <div class="news-card disaster-news-card">
+        <div class="news-card disaster-news-card" data-category="weather">
             <div class="news-icon">${DISASTER_MANAGEMENT_ADVISORY.icon}</div>
             <h3>${DISASTER_MANAGEMENT_ADVISORY.title}</h3>
             <p>${DISASTER_MANAGEMENT_ADVISORY.content}</p>
@@ -120,6 +171,7 @@ function renderNewsFallback() {
         </div>
     `;
     translateLegacyText();
+    applyNewsCategory(activeNewsCategory);
 }
 
 // ===== LANGUAGE TRANSLATION SYSTEM =====
@@ -130,6 +182,16 @@ const translations = {
         'nav-features': 'Features',
         'nav-demo': 'Demo',
         'nav-schemes': 'Schemes',
+        'login-user': 'Farmer Login',
+        'login-admin': 'Admin Login',
+        'voice-ready': 'Ask about any supported crop or soil to hear its demo information.',
+        'voice-disclaimer': 'Answers use only built-in demo crop/soil frequency counts. These counts do not identify the best soil, predict yield, or provide verified farming advice.',
+        'voice-language': 'Language',
+        'voice-speak': 'Speak replies',
+        'voice-placeholder': 'e.g. Which soil appeared most often for maize?',
+        'voice-send': 'Ask',
+        'voice-listen': '🎙️ Talk',
+        'voice-stop': 'Stop',
         
         // Hero Section
         'hero-title': 'Smart Farming, Smart Earnings 🌾',
@@ -287,6 +349,16 @@ const translations = {
         'nav-features': 'विशेषताएं',
         'nav-demo': 'डेमो',
         'nav-schemes': 'योजनाएं',
+        'login-user': 'किसान लॉगिन',
+        'login-admin': 'व्यवस्थापक लॉगिन',
+        'voice-ready': 'समर्थित फसल या मिट्टी के बारे में पूछें और उसकी डेमो जानकारी सुनें।',
+        'voice-disclaimer': 'जवाब केवल डेमो फसल/मिट्टी आवृत्ति गिनती पर आधारित हैं। ये सर्वोत्तम मिट्टी, पैदावार या प्रमाणित खेती सलाह नहीं बताते।',
+        'voice-language': 'भाषा',
+        'voice-speak': 'जवाब बोलकर सुनाएं',
+        'voice-placeholder': 'जैसे: मक्का के लिए कौन सी मिट्टी सबसे अधिक आई?',
+        'voice-send': 'पूछें',
+        'voice-listen': '🎙️ बोलें',
+        'voice-stop': 'रोकें',
         
         // Hero Section
         'hero-title': 'स्मार्ट खेती, स्मार्ट आय 🌾',
@@ -533,6 +605,16 @@ translations.pa = Object.assign({}, translations.en, {
     'nav-features': 'ਵਿਸ਼ੇਸ਼ਤਾਵਾਂ',
     'nav-demo': 'ਡੈਮੋ',
     'nav-schemes': 'ਯੋਜਨਾਵਾਂ',
+    'login-user': 'ਕਿਸਾਨ ਲਾਗਇਨ',
+    'login-admin': 'ਐਡਮਿਨ ਲਾਗਇਨ',
+    'voice-ready': 'ਸਮਰਥਿਤ ਫਸਲ ਜਾਂ ਮਿੱਟੀ ਬਾਰੇ ਪੁੱਛੋ ਅਤੇ ਇਸਦੀ ਡੈਮੋ ਜਾਣਕਾਰੀ ਸੁਣੋ।',
+    'voice-disclaimer': 'ਜਵਾਬ ਸਿਰਫ਼ ਡੈਮੋ ਫਸਲ/ਮਿੱਟੀ ਗਿਣਤੀ ਉੱਤੇ ਆਧਾਰਿਤ ਹਨ। ਇਹ ਸਭ ਤੋਂ ਵਧੀਆ ਮਿੱਟੀ, ਪੈਦਾਵਾਰ ਜਾਂ ਪੱਕੀ ਖੇਤੀ ਸਲਾਹ ਨਹੀਂ ਦੱਸਦੇ।',
+    'voice-language': 'ਭਾਸ਼ਾ',
+    'voice-speak': 'ਜਵਾਬ ਬੋਲ ਕੇ ਸੁਣੋ',
+    'voice-placeholder': 'ਉਦਾਹਰਨ: ਮੱਕੀ ਲਈ ਕਿਹੜੀ ਮਿੱਟੀ ਸਭ ਤੋਂ ਵੱਧ ਆਈ?',
+    'voice-send': 'ਪੁੱਛੋ',
+    'voice-listen': '🎙️ ਬੋਲੋ',
+    'voice-stop': 'ਰੋਕੋ',
     'hero-title': 'ਸਮਾਰਟ ਖੇਤੀ, ਸਮਾਰਟ ਕਮਾਈ 🌾',
     'hero-subtitle': 'ਮਿੱਟੀ ਤੋਂ ਮੰਡੀ ਤੱਕ – AR SmartFarm ਨਾਲ',
     'hero-btn': 'ਡੈਮੋ ਸ਼ੁਰੂ ਕਰੋ',
@@ -661,6 +743,8 @@ const legacyTranslations = {
     }
 };
 
+const legacyTextOriginals = new WeakMap();
+
 function translateLegacyText() {
     const dictionary = Object.assign({}, legacyTranslations[currentLanguage] || {});
     const english = Object.assign({}, translations.en, resultTranslations.en);
@@ -676,14 +760,15 @@ function translateLegacyText() {
     textNodes.forEach(node => {
         const parent = node.parentElement;
         if (!parent || ['SCRIPT', 'STYLE', 'OPTION'].includes(parent.tagName) || parent.closest('[data-i18n]')) return;
-        if (!node.dataset.originalText) node.dataset.originalText = node.nodeValue;
-        const original = node.dataset.originalText.trim();
-        if (original) node.nodeValue = node.dataset.originalText.replace(original, dictionary[original] || original);
+        if (!legacyTextOriginals.has(node)) legacyTextOriginals.set(node, node.nodeValue);
+        const originalText = legacyTextOriginals.get(node);
+        const original = originalText.trim();
+        if (original) node.nodeValue = originalText.replace(original, dictionary[original] || original);
     });
     document.querySelectorAll('[alt], [aria-label]').forEach(element => {
         ['alt', 'aria-label'].forEach(attribute => {
             if (!element.hasAttribute(attribute)) return;
-            const key = `original${attribute.charAt(0).toUpperCase()}${attribute.slice(1)}`;
+            const key = attribute === 'aria-label' ? 'originalAriaLabel' : 'originalAlt';
             if (!element.dataset[key]) element.dataset[key] = element.getAttribute(attribute);
             const original = element.dataset[key];
             element.setAttribute(attribute, dictionary[original] || original);
@@ -743,7 +828,10 @@ function changeLanguage(lang) {
     document.documentElement.lang = lang;
     
     // Update language selector
-    document.getElementById('languageSelector').value = lang;
+    const languageSelector = document.getElementById('languageSelector');
+    if (languageSelector) languageSelector.value = lang;
+    const voiceLanguage = document.getElementById('voiceLanguage');
+    if (voiceLanguage) voiceLanguage.value = lang;
     
     // Translate all elements
     translatePage();
@@ -803,13 +891,139 @@ function refreshVisibleResults() {
 // Initialize Language
 function initLanguage() {
     document.documentElement.lang = currentLanguage;
-    document.getElementById('languageSelector').value = currentLanguage;
+    const languageSelector = document.getElementById('languageSelector');
+    if (languageSelector) languageSelector.value = currentLanguage;
+    const voiceLanguage = document.getElementById('voiceLanguage');
+    if (voiceLanguage) voiceLanguage.value = currentLanguage;
     translatePage();
+}
+
+async function initAccountDashboard() {
+    const dashboard = document.getElementById('accountDashboard');
+    if (!dashboard) return;
+
+    const name = document.getElementById('accountDashboardName');
+    const meta = document.getElementById('accountDashboardMeta');
+    const icon = document.getElementById('accountDashboardIcon');
+    const action = document.getElementById('accountDashboardAction');
+    const logout = document.getElementById('accountLogout');
+    const datasetSection = document.getElementById('admin');
+
+    let account;
+    try {
+        const response = await fetch('/api/session', { cache: 'no-store' });
+        if (response.status === 401) {
+            dashboard.hidden = true;
+            if (datasetSection) datasetSection.hidden = true;
+            return;
+        }
+        if (!response.ok) throw new Error(`Account check failed (HTTP ${response.status}).`);
+        account = await response.json();
+    } catch (error) {
+        console.error('Unable to verify current account:', error);
+        dashboard.hidden = true;
+        if (datasetSection) datasetSection.hidden = true;
+        return;
+    }
+
+    dashboard.hidden = false;
+
+    if (account.role === 'admin') {
+        icon.textContent = '🛡️';
+        name.textContent = 'Administrator';
+        meta.textContent = 'Registered farmer data management';
+        action.textContent = 'Open Farmer Data';
+        if (datasetSection) {
+            datasetSection.hidden = false;
+            renderFarmerDataset();
+        }
+        action.addEventListener('click', () => {
+            if (datasetSection) datasetSection.scrollIntoView({ behavior: 'smooth' });
+        });
+    } else {
+        icon.textContent = '👨‍🌾';
+        name.textContent = account.farmer.name;
+        meta.textContent = `Farmer • ${account.farmer.mobile}`;
+        action.textContent = 'Open Farming Demo';
+        action.addEventListener('click', () => scrollToDemo());
+    }
+
+    logout.addEventListener('click', async () => {
+        try {
+            const response = await fetch('/api/logout', { method: 'POST' });
+            if (!response.ok) throw new Error(`Logout failed (HTTP ${response.status}).`);
+            window.location.reload();
+        } catch (error) {
+            console.error('Unable to log out:', error);
+        }
+    });
+}
+
+async function renderFarmerDataset(searchText = '') {
+    const body = document.getElementById('datasetTableBody');
+    const count = document.getElementById('datasetCount');
+    if (!body || !count) return;
+
+    const search = document.getElementById('datasetSearch');
+    if (search && !search.dataset.bound) {
+        search.dataset.bound = 'true';
+        search.addEventListener('input', event => renderFarmerDataset(event.target.value));
+    }
+
+    let users;
+    try {
+        const response = await fetch('/api/admin/farmers', { cache: 'no-store' });
+        if (!response.ok) throw new Error(response.status === 401 || response.status === 403
+            ? 'Admin login is required to view farmer data.'
+            : `Unable to load farmer data (HTTP ${response.status}).`);
+        const data = await response.json();
+        const query = searchText.trim().toLowerCase();
+        users = data.farmers.filter(user =>
+            `${user.name} ${user.mobile} ${user.state} ${user.district} ${user.crop}`.toLowerCase().includes(query));
+    } catch (error) {
+        count.textContent = 'Data unavailable';
+        body.innerHTML = `<tr><td colspan="7">${escapeHtml(error.message)}</td></tr>`;
+        return;
+    }
+
+    count.textContent = `${users.length} farmer${users.length === 1 ? '' : 's'}`;
+    body.innerHTML = users.length ? users.map(user => `
+        <tr>
+            <td>${escapeHtml(user.name)}</td>
+            <td>${escapeHtml(user.mobile)}</td>
+            <td>${escapeHtml(user.state)}</td>
+            <td>${escapeHtml(user.district)}</td>
+            <td>${escapeHtml(user.crop)}</td>
+            <td>${user.notifications ? 'On' : 'Off'}</td>
+            <td><button type="button" class="dataset-delete" data-user-id="${escapeHtml(user.id)}">Delete</button></td>
+        </tr>
+    `).join('') : '<tr><td colspan="7">No farmer records found.</td></tr>';
+
+    body.querySelectorAll('.dataset-delete').forEach(button => {
+        button.addEventListener('click', async () => {
+            try {
+                const response = await fetch(`/api/admin/farmers/${encodeURIComponent(button.dataset.userId)}`, { method: 'DELETE' });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.error || `Delete failed (HTTP ${response.status}).`);
+                renderFarmerDataset(search ? search.value : '');
+            } catch (error) {
+                body.innerHTML = `<tr><td colspan="7">${escapeHtml(error.message)}</td></tr>`;
+            }
+        });
+    });
 }
 
 window.addEventListener('DOMContentLoaded', function() {
     if (document.getElementById('liveNewsList')) {
         fetchLiveNews();
+    }
+    initAccountDashboard();
+    const newsFilter = document.getElementById('newsFilter');
+    if (newsFilter) {
+        newsFilter.addEventListener('click', event => {
+            const button = event.target.closest('.news-filter-btn');
+            if (button) applyNewsCategory(button.dataset.category);
+        });
     }
     initLanguage();
 
@@ -822,7 +1036,368 @@ window.addEventListener('DOMContentLoaded', function() {
             navToggle.classList.toggle('active', isOpen);
             navToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
         });
+    }
 
+    function initVoiceAssistant() {
+            const listenButton = document.getElementById('voiceListen');
+            const stopButton = document.getElementById('voiceStop');
+            const status = document.getElementById('voiceStatus');
+            const textForm = document.getElementById('voiceTextForm');
+            const textInput = document.getElementById('voiceText');
+            const assistant = document.getElementById('voiceAssistant');
+            const panel = document.getElementById('voicePanel');
+            const launcher = document.getElementById('voiceLauncher');
+            const closeButton = document.getElementById('voiceClose');
+            const chat = document.getElementById('voiceChat');
+            const languageSelect = document.getElementById('voiceLanguage');
+            const speakToggle = document.getElementById('voiceSpeak');
+            if (!listenButton || !stopButton || !status) return;
+
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            const messages = {
+                en: {
+                    unsupported: 'Microphone input is not supported here. You can still type a question.',
+                    listening: 'Listening. Ask about supported crops or soil frequency counts.',
+                    failed: 'I could not hear that. Please try again.',
+                    micDenied: 'Microphone permission was denied. Allow microphone access or type your question.',
+                },
+                hi: {
+                    unsupported: 'इस ब्राउज़र में माइक्रोफ़ोन इनपुट उपलब्ध नहीं है। आप सवाल टाइप कर सकते हैं।',
+                    listening: 'सुन रहा हूँ। समर्थित फसलों या मिट्टी की आवृत्ति के बारे में पूछें।',
+                    failed: 'आपकी आवाज़ समझ नहीं आई। कृपया फिर से बोलें।',
+                    micDenied: 'माइक्रोफ़ोन अनुमति नहीं मिली। अनुमति दें या सवाल टाइप करें।',
+                },
+                pa: {
+                    unsupported: 'ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਮਾਈਕ ਇਨਪੁੱਟ ਉਪਲਬਧ ਨਹੀਂ। ਤੁਸੀਂ ਸਵਾਲ ਲਿਖ ਸਕਦੇ ਹੋ।',
+                    listening: 'ਸੁਣ ਰਿਹਾ ਹਾਂ। ਫਸਲਾਂ ਜਾਂ ਮਿੱਟੀ ਦੀ ਗਿਣਤੀ ਬਾਰੇ ਪੁੱਛੋ।',
+                    failed: 'ਤੁਹਾਡੀ ਆਵਾਜ਼ ਸਮਝ ਨਹੀਂ ਆਈ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਬੋਲੋ।',
+                    micDenied: 'ਮਾਈਕ ਦੀ ਇਜਾਜ਼ਤ ਨਹੀਂ ਮਿਲੀ। ਇਜਾਜ਼ਤ ਦਿਓ ਜਾਂ ਸਵਾਲ ਲਿਖੋ।',
+                }
+            };
+
+            const languageTags = { en: 'en-IN', hi: 'hi-IN', pa: 'pa-IN' };
+            const localized = () => messages[currentLanguage] || messages.en;
+            const replyText = () => datasetReplies[currentLanguage] || datasetReplies.en;
+            let recognition = null;
+            let isListening = false;
+            let microphonePermissionState = 'unknown';
+            if (languageSelect) {
+                languageSelect.value = currentLanguage;
+                languageSelect.addEventListener('change', event => {
+                    changeLanguage(event.target.value);
+                    if (microphonePermissionState === 'denied') status.textContent = localized().micDenied;
+                });
+            }
+            const cropAliases = {
+                maize: ['maize', 'corn', 'मक्का', 'मकई', 'ਮੱਕੀ'],
+                wheat: ['wheat', 'गेहूं', 'गेहूँ', 'ਕਣਕ'],
+                rice: ['rice', 'paddy', 'धान', 'चावल', 'ਝੋਨਾ', 'ਚੌਲ'],
+                cotton: ['cotton', 'कपास', 'ਕਪਾਹ'],
+                sugarcane: ['sugarcane', 'sugar cane', 'गन्ना', 'ਗੰਨਾ'],
+                chickpea: ['chickpea', 'chick pea', 'चना', 'ਛੋਲੇ'],
+                peanut: ['peanut', 'groundnut', 'मूंगफली', 'ਮੂੰਗਫਲੀ'],
+                millet: ['millet', 'bajra', 'बाजरा', 'ਬਾਜਰਾ']
+            };
+            const soilAliases = {
+                clayey: ['clayey', 'clay', 'चिकनी मिट्टी', 'ਚੀਕਣੀ ਮਿੱਟੀ'],
+                loamy: ['loamy', 'loam', 'दोमट', 'ਦੋਮਟ'],
+                sandy: ['sandy', 'sand', 'रेतीली मिट्टी', 'रेतीली', 'ਰੇਤਲੀ ਮਿੱਟੀ'],
+                black: ['black soil', 'काली मिट्टी', 'काली', 'ਕਾਲੀ ਮਿੱਟੀ']
+            };
+            const translatedNames = {
+                en: { ...Object.fromEntries(FARMING_REFERENCE_CROPS.map(item => [item, item])), ...Object.fromEntries(FARMING_REFERENCE_SOILS.map(item => [item, item])) },
+                hi: { maize: 'मक्का', wheat: 'गेहूं', rice: 'धान', cotton: 'कपास', sugarcane: 'गन्ना', chickpea: 'चना', peanut: 'मूंगफली', millet: 'बाजरा', clayey: 'चिकनी मिट्टी', loamy: 'दोमट मिट्टी', sandy: 'रेतीली मिट्टी', black: 'काली मिट्टी' },
+                pa: { maize: 'ਮੱਕੀ', wheat: 'ਕਣਕ', rice: 'ਝੋਨਾ', cotton: 'ਕਪਾਹ', sugarcane: 'ਗੰਨਾ', chickpea: 'ਛੋਲੇ', peanut: 'ਮੂੰਗਫਲੀ', millet: 'ਬਾਜਰਾ', clayey: 'ਚੀਕਣੀ ਮਿੱਟੀ', loamy: 'ਦੋਮਟ ਮਿੱਟੀ', sandy: 'ਰੇਤਲੀ ਮਿੱਟੀ', black: 'ਕਾਲੀ ਮਿੱਟੀ' }
+            };
+            const datasetReplies = {
+                en: {
+                    crops: `Supported crops: ${FARMING_REFERENCE_CROPS.join(', ')}.`,
+                    soils: `Supported soil types: ${FARMING_REFERENCE_SOILS.join(', ')}.`,
+                    total: (crop, count) => `The demo table lists ${count} records for ${crop}.`,
+                    most: (crop, soil, count) => `For ${crop}, ${soil} appears most often (${count} demo records). This is not a best-soil recommendation.`,
+                    count: (crop, soil, count) => `The demo table lists ${count} ${soil} records for ${crop}.`,
+                    cropSummary: (crop, details, total) => `${crop} has ${total} illustrative records in the demo table: ${details}. These counts describe the demo data, not growing conditions or crop recommendations.`,
+                    soilSummary: (soil, details, total) => `${soil} appears in ${total} illustrative demo records across these crops: ${details}. This does not show which crop grows best in this soil.`,
+                    pairSummary: (crop, soil, count) => `The demo table contains ${count} ${crop} and ${soil} records. This is a dataset count, not proof that the soil is suitable.`,
+                    soilMost: (crop, soil, count) => `In the demo table, ${soil} appears most often for ${crop} (${count} records). This does not mean it is the best soil for that crop.`,
+                    scope: `I can answer about the crops and soils in my demo table: ${FARMING_REFERENCE_CROPS.join(', ')} and ${FARMING_REFERENCE_SOILS.join(', ')}. These illustrative counts do not prove what grows best or provide verified farming advice.`,
+                    askCrop: 'Please name a crop or soil from the supported demo list so I can look it up.'
+                },
+                hi: {
+                    crops: 'समर्थित फसलें: मक्का, गेहूं, धान, कपास, गन्ना, चना, मूंगफली और बाजरा।',
+                    soils: 'समर्थित मिट्टी: चिकनी, दोमट, रेतीली और काली मिट्टी।',
+                    total: (crop, count) => `डेमो तालिका में ${crop} के ${count} रिकॉर्ड हैं।`,
+                    most: (crop, soil, count) => `${crop} के लिए ${soil} सबसे अधिक दिखती है (${count} डेमो रिकॉर्ड)। यह सर्वोत्तम मिट्टी की सलाह नहीं है।`,
+                    count: (crop, soil, count) => `डेमो तालिका में ${crop} के लिए ${soil} के ${count} रिकॉर्ड हैं।`,
+                    cropSummary: (crop, details, total) => `डेमो तालिका में ${crop} के ${total} उदाहरण रिकॉर्ड हैं: ${details}। ये गिनतियां केवल डेमो डेटा हैं, फसल उगाने की सलाह नहीं।`,
+                    soilSummary: (soil, details, total) => `डेमो तालिका में ${soil} के ${total} उदाहरण रिकॉर्ड इन फसलों में हैं: ${details}। इससे यह साबित नहीं होता कि इस मिट्टी में कौन सी फसल सबसे अच्छी उगेगी।`,
+                    pairSummary: (crop, soil, count) => `डेमो तालिका में ${crop} और ${soil} के ${count} रिकॉर्ड हैं। यह केवल डेटा की गिनती है, मिट्टी की उपयुक्तता का प्रमाण नहीं।`,
+                    soilMost: (crop, soil, count) => `डेमो तालिका में ${crop} के लिए ${soil} सबसे अधिक दिखती है (${count} रिकॉर्ड)। इसका अर्थ यह नहीं कि यही सर्वोत्तम मिट्टी है।`,
+                    scope: 'मैं डेमो तालिका में दी गई फसलों और मिट्टियों के बारे में बता सकता हूँ। ये उदाहरण गिनतियां यह साबित नहीं करतीं कि क्या सबसे अच्छा उगेगा या खेती की प्रमाणित सलाह देती हैं।',
+                    askCrop: 'कृपया डेमो सूची में से किसी फसल या मिट्टी का नाम बताएं।'
+                },
+                pa: {
+                    crops: 'ਸਮਰਥਿਤ ਫਸਲਾਂ: ਮੱਕੀ, ਕਣਕ, ਝੋਨਾ, ਕਪਾਹ, ਗੰਨਾ, ਛੋਲੇ, ਮੂੰਗਫਲੀ ਅਤੇ ਬਾਜਰਾ।',
+                    soils: 'ਸਮਰਥਿਤ ਮਿੱਟੀ: ਚੀਕਣੀ, ਦੋਮਟ, ਰੇਤਲੀ ਅਤੇ ਕਾਲੀ ਮਿੱਟੀ।',
+                    total: (crop, count) => `ਡੈਮੋ ਸਾਰਣੀ ਵਿੱਚ ${crop} ਦੇ ${count} ਰਿਕਾਰਡ ਹਨ।`,
+                    most: (crop, soil, count) => `${crop} ਲਈ ${soil} ਸਭ ਤੋਂ ਵੱਧ ਦਿਖਦੀ ਹੈ (${count} ਡੈਮੋ ਰਿਕਾਰਡ)। ਇਹ ਸਭ ਤੋਂ ਵਧੀਆ ਮਿੱਟੀ ਦੀ ਸਿਫਾਰਸ਼ ਨਹੀਂ ਹੈ।`,
+                    count: (crop, soil, count) => `ਡੈਮੋ ਸਾਰਣੀ ਵਿੱਚ ${crop} ਲਈ ${soil} ਦੇ ${count} ਰਿਕਾਰਡ ਹਨ।`,
+                    cropSummary: (crop, details, total) => `ਡੈਮੋ ਸਾਰਣੀ ਵਿੱਚ ${crop} ਦੇ ${total} ਉਦਾਹਰਨ ਰਿਕਾਰਡ ਹਨ: ${details}। ਇਹ ਸਿਰਫ਼ ਡੈਮੋ ਡਾਟਾ ਹੈ, ਫਸਲ ਉਗਾਉਣ ਦੀ ਸਲਾਹ ਨਹੀਂ।`,
+                    soilSummary: (soil, details, total) => `ਡੈਮੋ ਸਾਰਣੀ ਵਿੱਚ ${soil} ਦੇ ${total} ਉਦਾਹਰਨ ਰਿਕਾਰਡ ਇਨ੍ਹਾਂ ਫਸਲਾਂ ਲਈ ਹਨ: ${details}। ਇਸ ਤੋਂ ਇਹ ਸਾਬਤ ਨਹੀਂ ਹੁੰਦਾ ਕਿ ਇਸ ਮਿੱਟੀ ਵਿੱਚ ਕਿਹੜੀ ਫਸਲ ਸਭ ਤੋਂ ਵਧੀਆ ਉੱਗਦੀ ਹੈ।`,
+                    pairSummary: (crop, soil, count) => `ਡੈਮੋ ਸਾਰਣੀ ਵਿੱਚ ${crop} ਅਤੇ ${soil} ਦੇ ${count} ਰਿਕਾਰਡ ਹਨ। ਇਹ ਸਿਰਫ਼ ਗਿਣਤੀ ਹੈ, ਮਿੱਟੀ ਦੀ ਯੋਗਤਾ ਦਾ ਸਬੂਤ ਨਹੀਂ।`,
+                    soilMost: (crop, soil, count) => `ਡੈਮੋ ਸਾਰਣੀ ਵਿੱਚ ${crop} ਲਈ ${soil} ਸਭ ਤੋਂ ਵੱਧ ਦਿਖਦੀ ਹੈ (${count} ਰਿਕਾਰਡ)। ਇਸਦਾ ਮਤਲਬ ਇਹ ਨਹੀਂ ਕਿ ਇਹ ਸਭ ਤੋਂ ਵਧੀਆ ਮਿੱਟੀ ਹੈ।`,
+                    scope: 'ਮੈਂ ਡੈਮੋ ਸਾਰਣੀ ਵਿੱਚ ਦਿੱਤੀਆਂ ਫਸਲਾਂ ਅਤੇ ਮਿੱਟੀਆਂ ਬਾਰੇ ਦੱਸ ਸਕਦਾ ਹਾਂ। ਇਹ ਉਦਾਹਰਨ ਗਿਣਤੀਆਂ ਸਭ ਤੋਂ ਵਧੀਆ ਫਸਲ ਜਾਂ ਪੱਕੀ ਖੇਤੀ ਸਲਾਹ ਦਾ ਸਬੂਤ ਨਹੀਂ ਹਨ।',
+                    askCrop: 'ਕਿਰਪਾ ਕਰਕੇ ਡੈਮੋ ਸੂਚੀ ਵਿੱਚੋਂ ਕਿਸੇ ਫਸਲ ਜਾਂ ਮਿੱਟੀ ਦਾ ਨਾਂ ਦੱਸੋ।'
+                }
+            };
+
+            function includesTerm(text, term) {
+                if (/^[a-z ]+$/i.test(term)) {
+                    return new RegExp(`\\b${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(text);
+                }
+                return text.includes(term);
+            }
+
+            function setPanelOpen(isOpen) {
+                if (!assistant || !panel || !launcher) return;
+                assistant.classList.toggle('open', isOpen);
+                panel.setAttribute('aria-hidden', String(!isOpen));
+                launcher.setAttribute('aria-expanded', String(isOpen));
+                launcher.setAttribute('aria-label', isOpen ? 'Close voice assistant' : 'Open voice assistant');
+                if (isOpen && textInput) textInput.focus();
+            }
+
+            function addChatMessage(text, sender) {
+                if (!chat) return;
+                const message = document.createElement('p');
+                message.className = `voice-message voice-message-${sender}`;
+                message.textContent = text;
+                chat.appendChild(message);
+                while (chat.children.length > 21) chat.removeChild(chat.children[0]);
+                chat.scrollTop = chat.scrollHeight;
+            }
+
+            if (launcher) launcher.addEventListener('click', () => setPanelOpen(!assistant.classList.contains('open')));
+            if (closeButton) closeButton.addEventListener('click', () => setPanelOpen(false));
+            document.addEventListener('keydown', event => {
+                if (event.key === 'Escape' && assistant && assistant.classList.contains('open')) {
+                    setPanelOpen(false);
+                    launcher.focus();
+                }
+            });
+            document.addEventListener('click', event => {
+                if (assistant && assistant.classList.contains('open') && !assistant.contains(event.target)) {
+                    setPanelOpen(false);
+                }
+            });
+
+            function respond(text) {
+                addChatMessage(text, 'assistant');
+                status.textContent = '';
+                if (!speakToggle || !speakToggle.checked) return;
+                if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance !== 'function') {
+                    status.textContent = currentLanguage === 'hi'
+                        ? 'इस ब्राउज़र में आवाज़ में जवाब देना उपलब्ध नहीं है।'
+                        : currentLanguage === 'pa'
+                            ? 'ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਬੋਲ ਕੇ ਜਵਾਬ ਦੇਣਾ ਉਪਲਬਧ ਨਹੀਂ।'
+                            : 'Speech playback is not supported by this browser.';
+                    return;
+                }
+                try {
+                    window.speechSynthesis.cancel();
+                    const utterance = new SpeechSynthesisUtterance(text);
+                    utterance.lang = languageTags[currentLanguage] || languageTags.en;
+                    utterance.onerror = event => {
+                        if (!['canceled', 'interrupted'].includes(event.error)) {
+                            status.textContent = 'Speech playback failed. Check your sound settings.';
+                        }
+                    };
+                    window.speechSynthesis.speak(utterance);
+                } catch (error) {
+                    status.textContent = 'Speech playback failed. Check your sound settings.';
+                    console.error('Unable to play assistant speech:', error);
+                }
+            }
+
+            function answerQuestionLegacy(question) {
+                const text = question.toLocaleLowerCase().normalize('NFKC');
+                let reply = localized().default;
+
+                if (/scheme|योजना|ਯੋਜਨਾ|ਸਕੀਮ|subsidy|सब्सिडी|ਸਬਸਿਡੀ/.test(text)) reply = localized().schemes;
+                else if (/crop|फसल|ਫਸਲ|खेती|ਖੇਤੀ/.test(text)) reply = localized().crops;
+                else if (/weather|मौसम|ਮੌਸਮ|बारिश|ਬਾਰਿਸ਼/.test(text)) reply = localized().weather;
+                else if (/irrigation|water|पानी|ਸਿੰਚਾਈ|ਸਿੰਚਾਈ/.test(text)) reply = localized().irrigation;
+                else if (/disease|pest|बीमारी|कीट|ਬਿਮਾਰੀ|ਕੀਟ/.test(text)) reply = localized().disease;
+                else if (/yield|उत्पादन|पैदावार|ਪੈਦਾਵਾਰ/.test(text)) reply = localized().yield;
+                else if (/mandi|market|price|भाव|रेट|ਮंडी/.test(text)) reply = localized().mandi;
+                else if (/news|update|खबर|समाचार|ਖ਼ਬਰ/.test(text)) reply = localized().news;
+
+                addChatMessage(question, 'user');
+                respond(reply);
+            }
+
+            function answerQuestion(question) {
+                const text = question.toLocaleLowerCase().normalize('NFKC');
+                const replies = replyText();
+                const translated = translatedNames[currentLanguage] || translatedNames.en;
+                const asksForCrops = /supported crops?|which crops are supported|what crops are supported|available crops?|list crops?|all crops|समर्थित फसलें|कौन-कौन सी फसलें|फसल सूची|ਸਮਰਥਿਤ ਫਸਲਾਂ|ਕਿਹੜੀਆਂ ਫਸਲਾਂ|ਫਸਲਾਂ ਦੀ ਸੂਚੀ/.test(text);
+                const asksForSoils = /supported soils?|what soils are supported|soil types?|soil list|list soils?|all soil types?|about soil|soil info(?:rmation)?|समर्थित मिट्टी|कौन-कौन सी मिट्टी|मिट्टी के प्रकार|मिट्टी के बारे में|ਸਮਰਥਿਤ ਮਿੱਟੀ|ਕਿਹੜੀਆਂ ਮਿੱਟੀਆਂ|ਮਿੱਟੀ ਦੀਆਂ ਕਿਸਮਾਂ|ਮਿੱਟੀ ਬਾਰੇ/.test(text);
+                let reply;
+
+                if (asksForCrops) {
+                    reply = replies.crops;
+                } else if (asksForSoils) {
+                    reply = replies.soils;
+                } else {
+                    const crop = FARMING_REFERENCE_CROPS.find(item =>
+                        cropAliases[item].some(alias => includesTerm(text, alias)));
+                    const soil = FARMING_REFERENCE_SOILS.find(item =>
+                        soilAliases[item].some(alias => includesTerm(text, alias)));
+                    const asksForMost = /most often|most common|most frequent|appeared most|highest frequency|sabse zyada|sabse adhik|सबसे ज्यादा|सबसे ज़्यादा|सबसे अधिक|सबसे आम|ਸਭ ਤੋਂ ਵੱਧ|ਸਭ ਤੋਂ ਜ਼ਿਆਦਾ/.test(text);
+                    const asksForCount = /how many|count|total|frequency|records?|कितने|गिनती|कुल|ਕਿੰਨੇ|ਗਿਣਤੀ|ਕੁੱਲ/.test(text);
+                    const asksForAdvice = /best|suitable|recommend|advice|should i|सर्वोत्तम|सबसे अच्छी|उपयुक्त|सलाह|क्या बोऊं|ਕਿਹੜੀ.*ਚੰਗੀ|ਸਲਾਹ/.test(text);
+
+                    if (crop && soil) {
+                        if (asksForAdvice) {
+                            reply = replies.pairSummary(translated[crop], translated[soil], FARMING_REFERENCE_COUNTS[crop][soil]);
+                        } else if (asksForCount) {
+                            reply = replies.count(translated[crop], translated[soil], FARMING_REFERENCE_COUNTS[crop][soil]);
+                        } else {
+                            reply = replies.pairSummary(translated[crop], translated[soil], FARMING_REFERENCE_COUNTS[crop][soil]);
+                        }
+                    } else if (crop && (asksForMost || asksForAdvice)) {
+                        const frequencies = FARMING_REFERENCE_COUNTS[crop];
+                        const highest = Math.max(...Object.values(frequencies));
+                        const mostFrequentSoil = Object.keys(frequencies).find(item => frequencies[item] === highest);
+                        reply = replies.most(translated[crop], translated[mostFrequentSoil], highest);
+                    } else if (crop) {
+                        const frequencies = FARMING_REFERENCE_COUNTS[crop];
+                        const total = Object.values(frequencies).reduce((sum, value) => sum + value, 0);
+                        if (asksForCount) {
+                            reply = replies.total(translated[crop], total);
+                        } else {
+                            const details = Object.entries(frequencies)
+                                .map(([soilType, count]) => `${translated[soilType]}: ${count}`)
+                                .join(', ');
+                            reply = replies.cropSummary(translated[crop], details, total);
+                        }
+                    } else if (soil) {
+                        const frequencies = FARMING_REFERENCE_CROPS.map(crop => ({
+                            crop,
+                            count: FARMING_REFERENCE_COUNTS[crop][soil]
+                        }));
+                        const total = frequencies.reduce((sum, item) => sum + item.count, 0);
+                        const details = frequencies
+                            .map(item => `${translated[item.crop]}: ${item.count}`)
+                            .join(', ');
+                        if (asksForMost || asksForAdvice) {
+                            const mostFrequentCrop = frequencies.reduce((highest, item) =>
+                                item.count > highest.count ? item : highest);
+                            reply = replies.soilMost(translated[mostFrequentCrop.crop], translated[soil], mostFrequentCrop.count);
+                        } else {
+                            reply = replies.soilSummary(translated[soil], details, total);
+                        }
+                    } else {
+                        reply = replies.scope;
+                    }
+                }
+
+                addChatMessage(question, 'user');
+                respond(reply);
+            }
+
+            if (textForm && textInput) {
+                textInput.addEventListener('keydown', event => {
+                    if (event.key === 'Enter' && !event.isComposing) {
+                        event.preventDefault();
+                        textForm.requestSubmit();
+                    }
+                });
+                textForm.addEventListener('submit', event => {
+                    event.preventDefault();
+                    const question = textInput.value.trim();
+                    if (!question) {
+                        status.textContent = localized().failed;
+                        return;
+                    }
+                    answerQuestion(question);
+                    textInput.value = '';
+                });
+            }
+
+            if (!SpeechRecognition) {
+                listenButton.disabled = true;
+                status.textContent = localized().unsupported;
+            } else {
+                try {
+                    recognition = new SpeechRecognition();
+                } catch (error) {
+                    listenButton.disabled = true;
+                    status.textContent = localized().unsupported;
+                    console.error('Unable to initialize speech recognition:', error);
+                    return;
+                }
+                if (navigator.permissions && typeof navigator.permissions.query === 'function') {
+                    navigator.permissions.query({ name: 'microphone' }).then(permission => {
+                        const updatePermissionStatus = () => {
+                            microphonePermissionState = permission.state;
+                            if (permission.state === 'denied') {
+                                status.textContent = localized().micDenied;
+                            } else if (Object.values(messages).some(message => message.micDenied === status.textContent)) {
+                                status.textContent = '';
+                            }
+                        };
+                        updatePermissionStatus();
+                        permission.onchange = updatePermissionStatus;
+                    }).catch(error => {
+                        console.debug('Microphone permission status is unavailable:', error);
+                    });
+                }
+                recognition.lang = languageTags[currentLanguage] || languageTags.en;
+                recognition.continuous = false;
+                recognition.interimResults = false;
+                recognition.onstart = () => {
+                    isListening = true;
+                    status.textContent = localized().listening;
+                };
+                recognition.onend = () => { isListening = false; };
+                recognition.onerror = event => {
+                    isListening = false;
+                    const permissionDenied = ['not-allowed', 'service-not-allowed'].includes(event.error);
+                    if (permissionDenied) microphonePermissionState = 'denied';
+                    status.textContent = permissionDenied ? localized().micDenied : localized().failed;
+                };
+                recognition.onresult = event => {
+                    const spoken = event.results[0][0].transcript;
+                    answerQuestion(spoken);
+                };
+                listenButton.addEventListener('click', () => {
+                    if (isListening) return;
+                    recognition.lang = languageTags[currentLanguage] || languageTags.en;
+                    try {
+                        recognition.start();
+                    } catch (error) {
+                        const permissionDenied = ['NotAllowedError', 'SecurityError'].includes(error.name);
+                        if (permissionDenied) microphonePermissionState = 'denied';
+                        status.textContent = permissionDenied ? localized().micDenied : localized().failed;
+                        console.error('Unable to start speech recognition:', error);
+                    }
+                });
+            }
+
+            stopButton.addEventListener('click', () => {
+                if (recognition && isListening) recognition.stop();
+                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+                status.textContent = currentLanguage === 'hi'
+                    ? 'आवाज़ में जवाब रोक दिया गया।'
+                    : currentLanguage === 'pa'
+                        ? 'ਬੋਲ ਕੇ ਜਵਾਬ ਰੋਕ ਦਿੱਤਾ ਗਿਆ।'
+                        : 'Speech playback stopped.';
+            });
+    }
+
+    initVoiceAssistant();
+    if (navToggle && navMenu) {
         navMenu.querySelectorAll('.nav-link').forEach(function(link) {
             link.addEventListener('click', function() {
                 navMenu.classList.remove('open');
@@ -1126,14 +1701,8 @@ function getPriceData() {
 }
 
 function applyScheme(scheme) {
-    const schemes = {
-        'PM-KISAN': 'Eligible farmers receive ₹6,000 annually in 3 installments. Register at pmkisan.gov.in',
-        'PMFBY': 'Crop insurance at nominal premiums. Contact your nearest bank or agriculture office.',
-        'SHC': 'Get free soil testing for nutrient analysis. Visit your agricultural extension center.',
-        'eNAM': 'Sell directly online without middlemen. Register on e-nam.gov.in with your mobile number.'
-    };
-    
-    if (schemes[scheme]) {
-        alert('📋 ' + scheme + '\n\n' + schemes[scheme] + '\n\n💡 Tip: Contact your local agriculture officer for more details and assistance.');
+    const schemeIds = { 'PM-KISAN': 'pm-kisan', PMFBY: 'pmfby', SHC: 'soil-health-card', eNAM: 'enam' };
+    if (schemeIds[scheme]) {
+        window.location.href = `scheme-details.html?scheme=${encodeURIComponent(schemeIds[scheme])}`;
     }
 }
